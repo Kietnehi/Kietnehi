@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 420 230" width="420" height="230" role="img" aria-labelledby="title-microbooks-dark desc-microbooks-dark">
+  <title id="title-microbooks-dark">MicroBooks</title>
+  <desc id="desc-microbooks-dark">Project card for MicroBooks: microservices on both sides of an event log carrying an orange message.</desc>
+  <defs>
+    <clipPath id="clip-microbooks-dark">
+      <rect x="1" y="1" width="408" height="218" rx="13"/>
+    </clipPath>
+  </defs>
+  <style>
+    .title {
+      font-family: "Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      fill: #f5f5f4;
+    }
+    .desc {
+      font-family: "Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+      font-size: 14.5px;
+      font-weight: 400;
+      fill: #d6d3d1;
+    }
+    .stack {
+      font-family: "Geist Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+      font-size: 12.5px;
+      font-weight: 400;
+      fill: #a8a29e;
+    }
+    .flow { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 12 108; stroke-dashoffset: 12; }
+    @keyframes flow { to { stroke-dashoffset: -108; } }
+    .msg { animation: msg 5s linear infinite; }
+    @keyframes msg { from { transform: translateX(-28px); } to { transform: translateX(252px); } }
+    .svc { animation: svc 5s linear infinite; }
+    @keyframes svc { 0%, 16%, 100% { stroke: #a8a29e; } 4%, 10% { stroke: #fb923c; stroke-width: 2.2; } }
+    @media (prefers-reduced-motion: reduce) {
+      .anim { animation: none !important; }
+    }
+  </style>
+  <!-- Card background -->
+  <rect x="0.5" y="0.5" width="409" height="219" rx="13.5" fill="#141413"/>
+  <!-- Top illustration band -->
+  <g clip-path="url(#clip-microbooks-dark)">
+    <rect x="1" y="1" width="408" height="83" fill="#1c1b19"/>
+    <!-- Connectors from top services to event log -->
+    <g stroke="#a8a29e" stroke-width="1.2" stroke-linecap="round">
+      <line x1="115" y1="24" x2="115" y2="34"/>
+      <line x1="195" y1="24" x2="195" y2="34"/>
+      <line x1="275" y1="24" x2="275" y2="34"/>
+      <!-- Connectors from event log to bottom services -->
+      <line x1="135" y1="52" x2="135" y2="62"/>
+      <line x1="215" y1="52" x2="215" y2="62"/>
+      <line x1="295" y1="52" x2="295" y2="62"/>
+    </g>
+    <!-- Top services (producers) -->
+    <g fill="#141413" stroke="#a8a29e" stroke-width="1.4">
+      <rect class="anim svc" style="animation-delay:-5.00s" x="92" y="10" width="46" height="14" rx="3.5"/>
+      <rect class="anim svc" style="animation-delay:-3.50s" x="172" y="10" width="46" height="14" rx="3.5"/>
+      <rect class="anim svc" style="animation-delay:-2.00s" x="252" y="10" width="46" height="14" rx="3.5"/>
+    </g>
+    <g stroke="#d6d3d1" stroke-width="1.3" stroke-linecap="round">
+      <line x1="100" y1="17" x2="122" y2="17"/>
+      <line x1="180" y1="17" x2="202" y2="17"/>
+      <line x1="260" y1="17" x2="282" y2="17"/>
+    </g>
+    <!-- Bottom services (consumers) -->
+    <g fill="#141413" stroke="#a8a29e" stroke-width="1.4">
+      <rect class="anim svc" style="animation-delay:-4.25s" x="112" y="62" width="46" height="14" rx="3.5"/>
+      <rect class="anim svc" style="animation-delay:-2.75s" x="192" y="62" width="46" height="14" rx="3.5"/>
+      <rect class="anim svc" style="animation-delay:-1.25s" x="272" y="62" width="46" height="14" rx="3.5"/>
+    </g>
+    <g stroke="#d6d3d1" stroke-width="1.3" stroke-linecap="round">
+      <line x1="120" y1="69" x2="142" y2="69"/>
+      <line x1="200" y1="69" x2="222" y2="69"/>
+      <line x1="280" y1="69" x2="302" y2="69"/>
+    </g>
+    <!-- Central event log track (9 equal 28px partitions: x=79..331) -->
+    <rect x="79" y="34" width="252" height="18" rx="4" fill="#141413" stroke="#d6d3d1" stroke-width="1.4"/>
+    <!-- Log partition dividers -->
+    <g stroke="#3a3836" stroke-width="1">
+      <line x1="107" y1="34.5" x2="107" y2="51.5"/>
+      <line x1="135" y1="34.5" x2="135" y2="51.5"/>
+      <line x1="163" y1="34.5" x2="163" y2="51.5"/>
+      <line x1="191" y1="34.5" x2="191" y2="51.5"/>
+      <line x1="219" y1="34.5" x2="219" y2="51.5"/>
+      <line x1="247" y1="34.5" x2="247" y2="51.5"/>
+      <line x1="275" y1="34.5" x2="275" y2="51.5"/>
+      <line x1="303" y1="34.5" x2="303" y2="51.5"/>
+    </g>
+    <!-- Messages stream through the log -->
+    <svg x="80" y="35" width="250" height="16" viewBox="80 35 250 16">
+      <rect class="anim msg" style="animation-delay:0s" x="84" y="38" width="18" height="10" rx="2" fill="#fb923c"/>
+      <rect class="anim msg" style="animation-delay:-1.25s" x="84" y="38" width="18" height="10" rx="2" fill="#3a3836"/>
+      <rect class="anim msg" style="animation-delay:-2.5s" x="84" y="38" width="18" height="10" rx="2" fill="#fb923c"/>
+      <rect class="anim msg" style="animation-delay:-3.75s" x="84" y="38" width="18" height="10" rx="2" fill="#3a3836"/>
+    </svg>
+  </g>
+  <line x1="1" y1="84" x2="409" y2="84" stroke="#262524" stroke-width="1"/>
+  <!-- Outer 1px border -->
+  <rect x="0.5" y="0.5" width="409" height="219" rx="13.5" fill="none" stroke="#262524" stroke-width="1"/>
+  <!-- Card copy -->
+  <text class="title" x="20" y="113">MicroBooks</text>
+  <text class="desc" x="20" y="136">Event-driven bookstore microservices</text>
+  <text class="desc" x="20" y="155.5">with CI/CD, metrics, logs and traces.</text>
+  <text class="stack" x="20" y="202">Kafka · FastAPI · Kubernetes · Grafana</text>
+</svg>

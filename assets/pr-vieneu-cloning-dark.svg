@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="122" viewBox="-5 -5 420 122" role="img">
+<title>VieNeu-TTS</title><desc>PRs #230 #232 merged. Safer voice cloning, clearer install.</desc>
+<style>.sans{font-family:"Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif}.mono{font-family:"Geist Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.flow{stroke-dasharray:22 98;stroke-dashoffset:22;animation:flow 3s linear -1.5s infinite}@keyframes flow{to{stroke-dashoffset:-98}}
+.hit{transform-origin:40px 26px;animation:hit 3s ease-out -1.5s infinite}@keyframes hit{0%,72%{transform:scale(1);opacity:0}76%{transform:scale(1);opacity:.7}100%{transform:scale(2.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<rect x=".5" y=".5" width="409" height="111" rx="14" fill="#141413" stroke="#262524"/>
+<g fill="none" stroke-width="2.4" stroke-linecap="round"><path stroke="#3a3836" d="M40 94V18"/><path stroke="#3a3836" d="M40 88C40 70 62 74 62 58S40 46 40 26"/>
+<path class="flow" pathLength="100" stroke="#fb923c" stroke-width="3" d="M40 88C40 70 62 74 62 58S40 46 40 26"/></g>
+<circle cx="40" cy="88" r="5.5" fill="#141413" stroke="#a8a29e" stroke-width="2"/><circle cx="62" cy="58" r="5.5" fill="#141413" stroke="#a8a29e" stroke-width="2"/>
+<circle class="hit" cx="40" cy="26" r="7" fill="none" stroke="#fb923c" stroke-width="2" opacity="0"/><circle cx="40" cy="26" r="7" fill="#fb923c"/>
+<text class="sans" x="88" y="38" font-size="20" font-weight="600" fill="#f5f5f4">VieNeu-TTS</text>
+<text class="sans" x="88" y="63" font-size="15" fill="#d6d3d1">Safer voice cloning, clearer install</text>
+<text class="mono" x="88" y="90" font-size="13" fill="#fdba74">PRs #230 #232 merged</text>
+</svg>
