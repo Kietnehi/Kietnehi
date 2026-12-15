@@ -13,11 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build activity cards
+      - name: Build activity card
         run: python3 scripts/build_activity.py
-      - name: Publish changed cards
+      - name: Publish changed card
         run: |
-          git add -- assets/activity-{dark,light}.svg
+          git add -- assets/activity.svg
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

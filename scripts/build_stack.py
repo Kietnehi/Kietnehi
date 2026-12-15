@@ -1,81 +1,23 @@
-"""Build Kietnehi's tech stack SVG cards in dark and light Ink & Signal themes."""
+"""Build the tech stack: icons on three orbits around the K core."""
+from html import escape
 
-from pathlib import Path
-from xml.sax.saxutils import escape
+from theme import *
 
-ASSETS = Path(__file__).resolve().parents[1] / "assets"
-
-# The 5px transparent margin keeps neighbouring cards apart in the README.
-WIDTH = 410  # two per row on desktop, one per row on phones
-HEIGHT = 154
-
-THEMES = {
-    "dark": {
-        "surface": "#141413",
-        "border": "#262524",
-        "text": "#f5f5f4",
-        "body": "#d6d3d1",
-        "accent": "#fb923c",
-    },
-    "light": {
-        "surface": "#ffffff",
-        "border": "#e7e5e4",
-        "text": "#1c1917",
-        "body": "#44403c",
-        "accent": "#ea580c",
-    },
-}
-
-GROUPS = [
-    (
-        "ai",
-        "AI and vision",
-        [
-            ("PyTorch", "pytorch"),
-            ("TensorFlow", "tensorflow"),
-            ("OpenCV", "opencv"),
-            ("scikit-learn", "scikitlearn"),
-            ("Hugging Face", "huggingface"),
-            ("LangChain", "langchain"),
-        ],
-    ),
-    (
-        "languages",
-        "Languages",
-        [
-            ("Python", "python"),
-            ("TypeScript", "typescript"),
-            ("Java", "java"),
-            ("C++", "cplusplus"),
-            ("C#", "csharp"),
-        ],
-    ),
-    (
-        "web",
-        "Web and data",
-        [
-            ("FastAPI", "fastapi"),
-            ("React", "react"),
-            ("Node.js", "nodedotjs"),
-            ("MongoDB", "mongodb"),
-            ("PostgreSQL", "postgresql"),
-            ("Spark", "apachespark"),
-        ],
-    ),
-    (
-        "ops",
-        "Ship and observe",
-        [
-            ("Docker", "docker"),
-            ("Kubernetes", "kubernetes"),
-            ("AWS", "amazonaws"),
-            ("Prometheus", "prometheus"),
-            ("Grafana", "grafana"),
-            ("NVIDIA CUDA", "nvidia"),
-        ],
-    ),
+# radius x, radius y, seconds per turn, items (name, icon, colour), inner orbit first
+ORBITS = [
+    (235, 80, 46, [
+        ("Python", "python", "#ffd43b"), ("TypeScript", "typescript", "#4a9df0"), ("Java", "java", "#f89820"),
+        ("C++", "cplusplus", "#659ad2"), ("C#", "csharp", "#b18cf0")]),
+    (395, 190, 68, [
+        ("PyTorch", "pytorch", "#ff5c3a"), ("TensorFlow", "tensorflow", "#ff9d2e"), ("OpenCV", "opencv", "#a78bfa"),
+        ("scikit-learn", "scikitlearn", "#f7931e"), ("Hugging Face", "huggingface", "#ffd21e"),
+        ("LangChain", "langchain", "#2dd4bf"), ("CUDA", "nvidia", "#84cc16"), ("Spark", "apachespark", "#ff6b35")]),
+    (530, 290, 92, [
+        ("FastAPI", "fastapi", "#14b8a6"), ("React", "react", "#61dafb"), ("Node.js", "nodedotjs", "#6cc04a"),
+        ("MongoDB", "mongodb", "#4ade80"), ("PostgreSQL", "postgresql", "#7fb2ea"), ("Docker", "docker", "#38a8ff"),
+        ("Kubernetes", "kubernetes", "#6b9bff"), ("AWS", "amazonaws", "#ffa928"),
+        ("Prometheus", "prometheus", "#ff6a45"), ("Grafana", "grafana", "#ff8a1f")]),
 ]
-
 # Single-path 24x24 icons from simple-icons (v11; huggingface/langchain v14; java v6).
 ICONS = {
     "pytorch": "M12.005 0L4.952 7.053a9.865 9.865 0 000 14.022 9.866 9.866 0 0014.022 0c3.984-3.9 3.986-10.205.085-14.023l-1.744 1.743c2.904 2.905 2.904 7.634 0 10.538s-7.634 2.904-10.538 0-2.904-7.634 0-10.538l4.647-4.646.582-.665zm3.568 3.899a1.327 1.327 0 00-1.327 1.327 1.327 1.327 0 001.327 1.328A1.327 1.327 0 0016.9 5.226 1.327 1.327 0 0015.573 3.9z",
@@ -104,59 +46,53 @@ ICONS = {
 }
 
 
-# Brand colours; a pair means (dark theme, light theme) where one shade would not read on both.
-COLORS = {
-    "pytorch": "#ee4c2c", "tensorflow": "#ff8f00", "opencv": "#8b5cf6", "scikitlearn": "#f7931e",
-    "huggingface": ("#ffd21e", "#e0a800"), "langchain": ("#2dd4bf", "#0f766e"),
-    "python": ("#4b9cd8", "#3776ab"), "typescript": "#3178c6", "java": ("#f89820", "#e76f00"),
-    "cplusplus": ("#659ad2", "#00599c"), "csharp": ("#a179dc", "#68217a"),
-    "fastapi": ("#14b8a6", "#009688"), "react": ("#61dafb", "#0891b2"), "nodedotjs": ("#5fa04e", "#417e38"),
-    "mongodb": "#47a248", "postgresql": ("#6b9fd4", "#4169e1"), "apachespark": "#e25a1c",
-    "docker": "#2496ed", "kubernetes": ("#5b8def", "#326ce5"), "amazonaws": "#ff9900",
-    "prometheus": "#e6522c", "grafana": "#f46800", "nvidia": "#76b900",
-}
+
+WIDTH, HEIGHT, CX, CY = 1200, 750, 600, 348
+SINE = "cubic-bezier(.37,0,.63,1)"
 
 
-def render_svg(theme_name: str, title: str, items: list) -> str:
-    """Render one group card for the given theme."""
-    t = THEMES[theme_name]
-    icon = 20
-    names = ", ".join(label for label, _ in items)
-    lines = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH + 10}" height="{HEIGHT + 10}" '
-        f'viewBox="-5 -5 {WIDTH + 10} {HEIGHT + 10}" role="img">',
-        f"  <title>{escape(title)}</title>",
-        f"  <desc>{escape(names)}</desc>",
-        '  <style>text{font-family:"Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif}'
-        ".hop{transform-box:fill-box;transform-origin:center bottom;animation:hop 3.6s ease-in-out infinite}"
-        "@keyframes hop{0%,24%,100%{transform:none}8%{transform:translateY(-6px) scale(1.18)}16%{transform:translateY(1px) scale(.96)}}"
-        "@media (prefers-reduced-motion:reduce){.hop{animation:none}}</style>",
-        f'  <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" rx="14" '
-        f'fill="{t["surface"]}" stroke="{t["border"]}"/>',
-        f'  <rect x="22" y="21" width="3" height="14" rx="1.5" fill="{t["accent"]}"/>',
-        f'  <text x="34" y="34" fill="{t["text"]}" font-size="17" font-weight="600">{escape(title)}</text>',
-    ]
-    for index, (label, slug) in enumerate(items):
-        x = 22 + index % 2 * 194
-        y = 53 + index // 2 * 30
-        color = COLORS[slug]
-        if isinstance(color, tuple):
-            color = color[theme_name == "light"]
-        lines.append(
-            f'  <g class="hop" style="animation-delay:{index * .3 - 3.6:.1f}s"><path transform="translate({x} {y}) '
-            f'scale({icon / 24:.5f})" fill="{color}" d="{ICONS[slug]}"/></g>'
-        )
-        lines.append(
-            f'  <text x="{x + icon + 10}" y="{y + 15.5}" fill="{t["body"]}" font-size="16">{escape(label)}</text>'
-        )
-    lines.append("</svg>")
-    return "\n".join(lines) + "\n"
+def orbit(index, rx, ry, turn, items):
+    """x and y swing a quarter turn apart to trace an ellipse; size follows y, so the far side looks far."""
+    css = (f"@keyframes x{index}{{from{{transform:translateX({-rx}px)}}to{{transform:translateX({rx}px)}}}}"
+           f"@keyframes y{index}{{from{{transform:translateY({-ry}px)}}to{{transform:translateY({ry}px)}}}}")
+    color = (WARM, VIOLET, COOL)[index]
+    out = [f'<ellipse cx="{CX}" cy="{CY}" rx="{rx}" ry="{ry}" fill="none" stroke="{color}" stroke-opacity=".38" stroke-width="1.6"/>'
+           f'<ellipse class="comet" style="animation-duration:{9 + index * 4}s" cx="{CX}" cy="{CY}" rx="{rx}" ry="{ry}" fill="none" stroke="{color}" stroke-width="3.4" stroke-linecap="round" pathLength="100"/>']
+    for k, (name, slug, tint) in enumerate(items):
+        at = turn * k / len(items) + turn * .07 * index
+        half = turn / 2
+        swing = f"{half}s {SINE} {{:.2f}}s infinite alternate"
+        out.append(
+            f'<g transform="translate({CX} {CY})"><g style="animation:x{index} {swing.format(-at)}"><g style="animation:y{index} {swing.format(-at - turn / 4)}">'
+            f'<g style="animation:near {swing.format(-at - turn / 4)}"><circle r="52" fill="{tint}" opacity=".13"/>'
+            f'<circle r="33" fill="#0d1224" stroke="{tint}" stroke-width="2"/>'
+            f'<path transform="translate(-18 -18) scale(1.5)" fill="{tint}" d="{ICONS[slug]}"/>'
+            f'<text class="sans" y="58" text-anchor="middle" font-size="20" font-weight="600" fill="{INK}" stroke="#0b0f1e" stroke-width="5" paint-order="stroke">{escape(name)}</text>'
+            '</g></g></g></g>')
+    return css, "".join(out)
 
 
-def main() -> None:
-    for slug, title, items in GROUPS:
-        for theme in THEMES:
-            (ASSETS / f"stack-{slug}-{theme}.svg").write_text(render_svg(theme, title, items), encoding="utf-8")
+def main():
+    parts = [orbit(i, *o) for i, o in enumerate(ORBITS)]
+    names = ", ".join(item[0] for o in ORBITS for item in o[3])
+    save("stack", f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img">
+<title>Tech stack</title><desc>{escape(names)}</desc>
+<defs>{SKY}{glow("sun", WARM, .85)}{glow("cool", COOL, .22)}{glow("vio", VIOLET, .3)}<clipPath id="card"><rect width="{WIDTH}" height="{HEIGHT}" rx="26"/></clipPath></defs>
+<style>{BASE}{STAR_CSS}{"".join(c for c, _ in parts)}
+@keyframes near{{from{{transform:scale(.74);opacity:.72}}to{{transform:scale(1.12);opacity:1}}}}
+.comet{{stroke-dasharray:10 90;animation:comet 9s linear infinite}}@keyframes comet{{to{{stroke-dashoffset:-100}}}}
+.halo{{transform-origin:{CX}px {CY}px;animation:halo 4s ease-in-out infinite}}@keyframes halo{{50%{{transform:scale(1.2)}}}}
+.wave{{transform-origin:{CX}px {CY}px;animation:wave 6s ease-out infinite}}@keyframes wave{{0%{{transform:scale(.3);opacity:.8}}100%{{transform:scale(4.6);opacity:0}}}}
+{STILL}</style>
+<g clip-path="url(#card)"><rect width="{WIDTH}" height="{HEIGHT}" fill="url(#sky)"/>
+<ellipse cx="170" cy="610" rx="460" ry="330" fill="url(#cool)"/><ellipse cx="1050" cy="90" rx="480" ry="330" fill="url(#vio)"/>
+{stars(WIDTH, HEIGHT, 170, 5)}
+<ellipse class="wave" cx="{CX}" cy="{CY}" rx="130" ry="64" fill="none" stroke="{GOLD}" stroke-width="1.2"/><ellipse class="wave" style="animation-delay:-3s" cx="{CX}" cy="{CY}" rx="130" ry="64" fill="none" stroke="{WARM}" stroke-width="1.2"/>
+<circle class="halo" cx="{CX}" cy="{CY}" r="190" fill="url(#sun)"/>{logo(CX, CY, 66)}
+{"".join(s for _, s in parts)}</g>
+<rect x="1" y="1" width="{WIDTH - 2}" height="{HEIGHT - 2}" rx="25" fill="none" stroke="{LINE}" stroke-width="2"/>
+</svg>
+''')
 
 
 if __name__ == "__main__":

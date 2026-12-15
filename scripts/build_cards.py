@@ -1,8 +1,7 @@
-#!/usr/bin/env python3
-"""Build dark and light SVG project cards for the @Kietnehi profile README."""
+"""Build the project cards."""
+from html import escape
 
-from pathlib import Path
-from xml.sax.saxutils import escape
+from theme import *
 
 # Single data table for all six project cards (text wrapped by hand).
 CARDS = [
@@ -97,37 +96,15 @@ CARDS = [
     },
 ]
 
-THEMES = {
-    "dark": {
-        "surface": "#141413",
-        "inset": "#1c1b19",
-        "border": "#262524",
-        "border_strong": "#3a3836",
-        "text": "#f5f5f4",
-        "body": "#d6d3d1",
-        "muted": "#a8a29e",
-        "accent": "#fb923c",
-        "accent_text": "#fdba74",
-    },
-    "light": {
-        "surface": "#ffffff",
-        "inset": "#f5f5f4",
-        "border": "#e7e5e4",
-        "border_strong": "#d6d3d1",
-        "text": "#1c1917",
-        "body": "#44403c",
-        "muted": "#736c67",
-        "accent": "#ea580c",
-        "accent_text": "#c2410c",
-    },
+# One light colour per project.
+HUES = {
+    "ai-for-education": "#ffb347", "agent-sql": "#38bdf8", "graphrag": "#a78bfa",
+    "microbooks": "#fb7185", "uav-detection": "#4ade80", "foodfast": "#ff8a3d",
 }
+TOKENS = {"surface": "#0f1530", "inset": "#1a2246", "border": LINE, "border_strong": "#46547f",
+          "text": INK, "body": "#dde4f2", "muted": "#8f9cc0"}
 
-SANS_FONT = '"Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif'
-MONO_FONT = '"Geist Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace'
-
-WIDTH = 410
-HEIGHT = 220
-BAND_Y = 84
+WIDTH, HEIGHT, BAND = 410, 290, 152
 
 
 def ill_ai_for_education(t: dict) -> tuple[str, str]:
@@ -471,85 +448,38 @@ ILLUSTRATIONS = {
 }
 
 
-def render_card(card: dict, theme_name: str) -> str:
-    t = THEMES[theme_name]
-    clip_id = f"clip-{card['slug']}-{theme_name}"
-    anim_css, ill_svg = ILLUSTRATIONS[card["illustration"]](t)
-    anim_css = anim_css.replace("ACCENT", t["accent"]).replace("STROKE", t["muted"])
-
-    desc_lines = []
-    start_y = 136.0
-    line_step = 19.5
-    for idx, line in enumerate(card["description"]):
-        y = start_y + idx * line_step
-        desc_lines.append(
-            f'  <text class="desc" x="20" y="{y:g}">{escape(line)}</text>'
-        )
-    desc_block = "\n".join(desc_lines)
-
-    title_xml = escape(card["title"])
-    desc_xml = escape(card["alt"])
-    stack_xml = escape(card["stack"])
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 {WIDTH + 10} {HEIGHT + 10}" width="{WIDTH + 10}" height="{HEIGHT + 10}" role="img" aria-labelledby="title-{card['slug']}-{theme_name} desc-{card['slug']}-{theme_name}">
-  <title id="title-{card['slug']}-{theme_name}">{title_xml}</title>
-  <desc id="desc-{card['slug']}-{theme_name}">{desc_xml}</desc>
-  <defs>
-    <clipPath id="{clip_id}">
-      <rect x="1" y="1" width="{WIDTH - 2}" height="{HEIGHT - 2}" rx="13"/>
-    </clipPath>
-  </defs>
-  <style>
-    .title {{
-      font-family: {SANS_FONT};
-      font-size: 21px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      fill: {t['text']};
-    }}
-    .desc {{
-      font-family: {SANS_FONT};
-      font-size: 14.5px;
-      font-weight: 400;
-      fill: {t['body']};
-    }}
-    .stack {{
-      font-family: {MONO_FONT};
-      font-size: 12.5px;
-      font-weight: 400;
-      fill: {t['muted']};
-    }}{anim_css}
-    @media (prefers-reduced-motion: reduce) {{
-      .anim {{ animation: none !important; }}
-    }}
-  </style>
-  <!-- Card background -->
-  <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" rx="13.5" fill="{t['surface']}"/>
-  <!-- Top illustration band -->
-  <g clip-path="url(#{clip_id})">
-    <rect x="1" y="1" width="{WIDTH - 2}" height="{BAND_Y - 1}" fill="{t['inset']}"/>{ill_svg}
-  </g>
-  <line x1="1" y1="{BAND_Y}" x2="{WIDTH - 1}" y2="{BAND_Y}" stroke="{t['border']}" stroke-width="1"/>
-  <!-- Outer 1px border -->
-  <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" rx="13.5" fill="none" stroke="{t['border']}" stroke-width="1"/>
-  <!-- Card copy -->
-  <text class="title" x="20" y="113">{title_xml}</text>
-{desc_block}
-  <text class="stack" x="20" y="202">{stack_xml}</text>
+def render_card(card: dict) -> str:
+    slug = card["slug"]
+    hue = HUES[slug]
+    t = {**TOKENS, "accent": hue}
+    anim_css, art = ILLUSTRATIONS[card["illustration"]](t)
+    anim_css = anim_css.replace("ACCENT", hue).replace("STROKE", t["muted"])
+    lines = "".join(
+        f'<text class="sans" x="22" y="{209 + i * 19.5:g}" font-size="14.5" fill="{BODY}">{escape(line)}</text>'
+        for i, line in enumerate(card["description"]))
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH + 10}" height="{HEIGHT + 10}" viewBox="-5 -5 {WIDTH + 10} {HEIGHT + 10}" role="img">
+<title>{escape(card["title"])}</title><desc>{escape(card["alt"])}</desc>
+<defs>{SKY}{glow("hue", hue, .55)}{glow("low", hue, .2)}
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{hue}"/><stop offset=".45" stop-color="{LINE}"/><stop offset="1" stop-color="{hue}" stop-opacity=".6"/></linearGradient>
+<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="{hue}" stroke-opacity=".13"/></pattern>
+<linearGradient id="dim" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="soft"><rect width="{WIDTH}" height="{BAND + 10}" fill="url(#dim)"/></mask>
+<clipPath id="card"><rect width="{WIDTH}" height="{HEIGHT}" rx="18"/></clipPath></defs>
+<style>{BASE}{STAR_CSS}{anim_css}
+.slide{{animation:slide 3s linear infinite}}@keyframes slide{{to{{transform:translate(22px,22px)}}}}
+.halo{{transform-origin:205px 76px;animation:halo 4s ease-in-out infinite}}@keyframes halo{{50%{{transform:scale(1.18)}}}}
+{STILL}</style>
+<g clip-path="url(#card)"><rect width="{WIDTH}" height="{HEIGHT}" fill="url(#sky)"/>
+<g mask="url(#soft)"><rect class="slide" x="-22" y="-22" width="{WIDTH + 44}" height="{BAND + 44}" fill="url(#grid)"/>
+<ellipse class="halo" cx="205" cy="76" rx="210" ry="96" fill="url(#hue)"/></g><ellipse cx="400" cy="{HEIGHT}" rx="230" ry="130" fill="url(#low)"/>
+{stars(WIDTH, BAND, 16, len(slug))}
+<g transform="translate(-49.2 22) scale(1.24)">{art}</g></g>
+<text class="sans" x="22" y="183" font-size="23" font-weight="700" fill="{INK}">{escape(card["title"])}</text>{lines}
+<text class="mono" x="22" y="271" font-size="12.5" fill="{hue}">{escape(card["stack"])}</text>
+<rect x=".75" y=".75" width="{WIDTH - 1.5}" height="{HEIGHT - 1.5}" rx="17.5" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
 </svg>
 """
 
 
-def main() -> None:
-    repo_root = Path(__file__).resolve().parent.parent
-    assets_dir = repo_root / "assets"
-    assets_dir.mkdir(parents=True, exist_ok=True)
-
-    for card in CARDS:
-        for theme_name in ("dark", "light"):
-            out_path = assets_dir / f"card-{card['slug']}-{theme_name}.svg"
-            out_path.write_text(render_card(card, theme_name), encoding="utf-8")
-
-
 if __name__ == "__main__":
-    main()
+    for card in CARDS:
+        save(f"card-{card['slug']}", render_card(card))
